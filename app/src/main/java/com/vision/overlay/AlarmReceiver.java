@@ -38,10 +38,20 @@ public class AlarmReceiver extends BroadcastReceiver {
             Intent i = new Intent(context, AlarmReceiver.class);
             PendingIntent pi = PendingIntent.getBroadcast(context, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(), pi);
-            } else {
-                am.setExact(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(), pi);
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    if (am.canScheduleExactAlarms()) {
+                        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(), pi);
+                    } else {
+                        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(), pi);
+                    }
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(), pi);
+                } else {
+                    am.setExact(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(), pi);
+                }
+            } catch (Exception e) {
+                am.set(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(), pi);
             }
         }
     }
