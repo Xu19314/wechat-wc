@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">微信定时助手</string>
+    <string name="accessibility_desc">用于自动搜索并发送微信消息</string>
+</resources>
