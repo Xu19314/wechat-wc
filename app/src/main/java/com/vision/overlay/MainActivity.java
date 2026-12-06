@@ -52,7 +52,12 @@ public class MainActivity extends Activity {
               .putInt("current_day", 1)
               .apply();
             
-            setAlarm();
+            try {
+                setAlarm();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            
             Toast.makeText(this, "定时已保存！请开启无障碍", Toast.LENGTH_SHORT).show();
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         });
@@ -93,10 +98,20 @@ public class MainActivity extends Activity {
             c.add(Calendar.DAY_OF_MONTH, 1);
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
-        } else {
-            am.setExact(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (am.canScheduleExactAlarms()) {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
+                } else {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
+                }
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
+            } else {
+                am.setExact(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
+            }
+        } catch (Exception e) {
+            am.set(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
         }
     }
 }
